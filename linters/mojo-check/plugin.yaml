@@ -1,5 +1,8 @@
 version: 0.1
 lint:
+  files:
+    - name: mojo
+      extensions: [mojo]
   definitions:
     - name: mojo-check
       description: Type-check Mojo files with the Mojo compiler (pyrefly#1 prototype)
@@ -10,7 +13,7 @@ lint:
           # Matches `path:line:col: severity: message` from mojo_check.py.
           parse_regex: "(?P<path>.+?):(?P<line>\\d+):(?P<col>\\d+): (?P<severity>error|warning|note): (?P<message>.*)"
           success_codes: [0, 1]
-          run: python3 ${plugin}/../../scripts/mojo_check/mojo_check.py ${target}
+          run: python3 ${plugin}/mojo_check.py ${target}
           batch: false
           read_output_from: stdout
           disable_upstream: true
