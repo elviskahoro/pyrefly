@@ -1,6 +1,9 @@
+import os
+import shutil
+import tempfile
 import unittest
 
-from mojo_check import parse_diagnostics
+from mojo_check import check_file, parse_diagnostics
 
 SAMPLE = """\
 /src/main.mojo:3:5: error: use of unknown declaration 'x'
@@ -26,3 +29,20 @@ class ParseTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+@unittest.skipUnless(shutil.which("mojo"), "mojo not installed")
+class RealMojoTest(unittest.TestCase):
+    def _run(self, src):
+        with tempfile.TemporaryDirectory() as d:
+            p = os.path.join(d, "t.mojo")
+            with open(p, "w") as f:
+                f.write(src)
+            return check_file(p)
+
+    def test_type_error_reported(self):
+        ds = self._run('def main():\n    var a: Int = "hi"\n')
+        self.assertTrue(any(d.severity == "error" and d.line == 2 for d in ds))
+
+    def test_clean_file(self):
+        self.assertEqual(self._run('def main():\n    print("ok")\n'), [])
