@@ -3,7 +3,7 @@ import shutil
 import tempfile
 import unittest
 
-from mojo_check import check_file, parse_diagnostics
+from mojo_check import check_file, is_entrypoint, parse_diagnostics
 
 SAMPLE = """\
 /src/main.mojo:3:5: error: use of unknown declaration 'x'
@@ -25,6 +25,16 @@ class ParseTest(unittest.TestCase):
 
     def test_empty(self):
         self.assertEqual(parse_diagnostics(""), [])
+
+
+class EntrypointTest(unittest.TestCase):
+    def test_no_patterns_checks_all(self):
+        self.assertTrue(is_entrypoint("src/a.mojo", []))
+
+    def test_patterns(self):
+        pats = ["tests/test_*.mojo"]
+        self.assertTrue(is_entrypoint("tests/test_a.mojo", pats))
+        self.assertFalse(is_entrypoint("src/a.mojo", pats))
 
 
 if __name__ == "__main__":
